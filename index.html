@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presupuesto de Pintura - De-Cora</title>
+    <!-- Incluye Tailwind CSS desde CDN para un diseño moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Incluye la fuente 'Inter' de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilos para el input de color personalizado */
+        input[type="color"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-color: transparent;
+            width: 100%;
+            height: 48px;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 12px;
+        }
+        input[type="color"]::-moz-color-swatch {
+            border: none;
+            border-radius: 12px;
+        }
+        /* Estilos para los swatches de colores predefinidos */
+        .color-swatch {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .color-swatch:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.2);
+        }
+        .color-swatch.active {
+            border: 3px solid #3b82f6;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="bg-blue-50 text-blue-900 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-8 md:p-12 rounded-2xl shadow-2xl w-full max-w-2xl text-center">
+        <!-- Título principal de la web -->
+        <h1 class="text-4xl md:text-5xl font-extrabold mb-4 text-blue-800">De-Cora</h1>
+        <p class="text-lg md:text-xl text-blue-600 mb-8">Presupuesto sin compromisos</p>
+
+        <!-- Formulario para introducir los datos -->
+        <form id="presupuestoForm" class="space-y-6">
+            <div>
+                <label for="metrosCuadrados" class="block text-left text-sm font-medium text-gray-700">Cuantos metros quieres pintar?&nbsp;</label>
+              <input type="number" id="metrosCuadrados" name="metrosCuadrados" placeholder="Ej: 80" required min="1" class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 text-base">
+          </div>
+
+            <div>
+              <label class="block text-left text-sm font-medium text-gray-700">Dinos que color quieres</label>
+                <div class="flex items-center space-x-4 mt-2 mb-4">
+                    <!-- Paleta de colores predefinidos -->
+                  <div class="color-swatch bg-gray-100 active" data-color="#F3F4F6" title="Blanco"></div>
+                  <div class="color-swatch bg-gray-600" data-color="#4B5563" title="Gris"></div>
+                  <div class="color-swatch bg-yellow-100" data-color="#FFFBEB" title="Beige"></div>
+                  <div class="color-swatch bg-blue-600" data-color="#2563EB" title="Azul"></div>
+                    <!-- Input de color para selección personalizada -->
+                  <input type="color" id="colorPicker" value="#F3F4F6" class="flex-1">
+              </div>
+          </div>
+
+            <div>
+                <label for="fechaDeseada" class="block text-left text-sm font-medium text-gray-700">Cuando nos ponemos manos a la obra?</label>
+              <input type="date" id="fechaDeseada" name="fechaDeseada" required class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 text-base">
+          </div>
+
+            <!-- Nueva sección para el descuento -->
+            <div class="flex items-start">
+                <div class="flex items-center h-5">
+                    <input id="descuento" name="descuento" type="checkbox" class="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 rounded">
+                </div>
+                <div class="ml-3 text-sm">
+                    <label for="descuento" class="font-medium text-gray-700">Si eres nuevo tienes un descuento del 10%</label>
+                </div>
+            </div>
+            
+            <!-- Botón de cálculo -->
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-300 transform hover:scale-105">
+                Calcular Presupuesto
+            </button>
+      </form>
+
+        <!-- Sección de resultados del presupuesto (inicialmente oculta) -->
+        <div id="resultadoPresupuesto" class="mt-10 p-6 bg-blue-100 rounded-xl shadow-inner hidden">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4 text-blue-800">Tu Presupuesto Estimado</h2>
+            <div class="space-y-2 text-left text-lg">
+                <p><strong>Subtotal:</strong> <span id="subtotalCoste">0,00€</span></p>
+                <p id="descuentoLine" class="text-green-600 hidden"><strong>Descuento (10%):</strong> <span id="descuentoAplicado">0,00€</span></p>
+                <p><strong>IVA (21%):</strong> <span id="ivaCoste">0,00€</span></p>
+                <p class="text-2xl font-extrabold text-blue-800 pt-2 border-t border-blue-300 mt-4"><strong>Total:</strong> <span id="totalCoste">0,00€</span></p>
+            </div>
+            <p class="text-sm text-gray-600 mt-4">Este es un presupuesto estimado. El coste final puede variar tras una evaluación de la vivienda.</p>
+            
+            <!-- Botón de WhatsApp -->
+            <a id="whatsappButton" href="#" target="_blank" class="inline-block w-full md:w-auto mt-6 bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-300 transform hover:scale-105">
+                Contactar por WhatsApp
+            </a>
+        </div>
+        
+        <!-- Contenedor para mensajes de la app (no se usa alert()) -->
+        <div id="messageBox" class="mt-4 p-4 rounded-xl text-white font-semibold hidden"></div>
+        
+</div>
+
+<script>
+        // Lógica de la aplicación con JavaScript
+
+        // Definimos el rango de precios por metro cuadrado
+        const costoBaseMinimo = 10; // para colores claros
+        const costoBaseMaximo = 20; // para colores oscuros
+        const ivaPorcentaje = 0.21;
+        const descuentoPorcentaje = 0.10; // 10%
+        const whatsappNumber = "34634422239";
+        
+        const form = document.getElementById('presupuestoForm');
+        const resultadoDiv = document.getElementById('resultadoPresupuesto');
+        const subtotalSpan = document.getElementById('subtotalCoste');
+        const ivaSpan = document.getElementById('ivaCoste');
+        const totalSpan = document.getElementById('totalCoste');
+        const whatsappBtn = document.getElementById('whatsappButton');
+        const messageBox = document.getElementById('messageBox');
+        const colorPicker = document.getElementById('colorPicker');
+        const colorSwatches = document.querySelectorAll('.color-swatch');
+        const descuentoCheckbox = document.getElementById('descuento');
+        const descuentoLine = document.getElementById('descuentoLine');
+        const descuentoAplicadoSpan = document.getElementById('descuentoAplicado');
+
+        // Función para mostrar mensajes en una caja en lugar de un alert
+        function showMessage(message, type = 'info') {
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden', 'bg-red-500', 'bg-blue-500');
+            if (type === 'error') {
+                messageBox.classList.add('bg-red-500');
+            } else {
+                messageBox.classList.add('bg-blue-500');
+            }
+        }
+        
+        // Función para calcular el brillo de un color RGB
+        function calculateLuminance(hexColor) {
+            const hex = hexColor.replace('#', '');
+            const r = parseInt(hex.substring(0, 2), 16) / 255;
+            const g = parseInt(hex.substring(2, 4), 16) / 255;
+            const b = parseInt(hex.substring(4, 6), 16) / 255;
+            
+            // Fórmula para la luminancia (percepción humana)
+            return (0.2126 * r + 0.7152 * g + 0.0722 * b);
+        }
+
+        // Listener para los swatches de colores predefinidos
+        colorSwatches.forEach(swatch => {
+            swatch.addEventListener('click', () => {
+                colorSwatches.forEach(s => s.classList.remove('active'));
+                swatch.classList.add('active');
+                colorPicker.value = swatch.dataset.color;
+            });
+        });
+
+        // Listener para el evento de envío del formulario
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); // Previene el envío del formulario tradicional
+
+            try {
+                // Obtenemos los valores de los campos
+                const metros = parseFloat(document.getElementById('metrosCuadrados').value);
+                const colorHex = colorPicker.value;
+                const fecha = document.getElementById('fechaDeseada').value;
+                const isDescuentoChecked = descuentoCheckbox.checked;
+
+                // Validación simple de los datos
+                if (isNaN(metros) || metros <= 0) {
+                    showMessage('Por favor, introduce un número válido para los metros cuadrados.', 'error');
+                    return;
+                }
+                
+                // Calculamos la luminancia del color para determinar el coste
+                const luminance = calculateLuminance(colorHex);
+                // Escala el precio entre costoBaseMinimo (luminancia 1) y costoBaseMaximo (luminancia 0)
+                const costoPorMetroCuadrado = costoBaseMaximo - (luminance * (costoBaseMaximo - costoBaseMinimo));
+
+                // Calculamos el costo base
+                const costoBase = metros * costoPorMetroCuadrado;
+                let subtotalConDescuento = costoBase;
+                let descuentoAplicado = 0;
+
+                // Aplicamos el descuento si el checkbox está marcado
+                if (isDescuentoChecked) {
+                    descuentoAplicado = costoBase * descuentoPorcentaje;
+                    subtotalConDescuento = costoBase - descuentoAplicado;
+                    descuentoLine.classList.remove('hidden');
+                    descuentoAplicadoSpan.textContent = `-${descuentoAplicado.toFixed(2)}€`;
+                } else {
+                    descuentoLine.classList.add('hidden');
+                }
+
+                // Calculamos el IVA y el total sobre el subtotal con descuento
+                const iva = subtotalConDescuento * ivaPorcentaje;
+                const total = subtotalConDescuento + iva;
+
+                // Formateamos los números a dos decimales
+                const subtotalFormateado = costoBase.toFixed(2) + '€';
+                const ivaFormateado = iva.toFixed(2) + '€';
+                const totalFormateado = total.toFixed(2) + '€';
+
+                // Mostramos los resultados en la interfaz
+                subtotalSpan.textContent = subtotalFormateado;
+                ivaSpan.textContent = ivaFormateado;
+                totalSpan.textContent = totalFormateado;
+
+                // Hacemos visible la sección de resultados
+                resultadoDiv.classList.remove('hidden');
+
+                // Creamos el mensaje predefinido para WhatsApp
+                const mensajeWhatsApp = `Hola, me gustaría obtener más información sobre un presupuesto para pintar mi casa. Mi vivienda tiene ${metros}m² y me interesa el color con código HEX ${colorHex}. La fecha ideal sería el ${fecha}. El presupuesto estimado es de ${totalFormateado}.`;
+                
+                // Codificamos el mensaje para que sea válido en una URL
+                const mensajeCodificado = encodeURIComponent(mensajeWhatsApp);
+
+                // Configuramos el enlace del botón de WhatsApp
+                whatsappBtn.href = `https://wa.me/${whatsappNumber}?text=${mensajeCodificado}`;
+
+                // Limpiamos la caja de mensajes
+                messageBox.classList.add('hidden');
+
+            } catch (error) {
+                // Manejo de errores
+                console.error('Ha ocurrido un error en el cálculo:', error);
+                showMessage('Ha ocurrido un error inesperado. Por favor, inténtalo de nuevo.', 'error');
+            }
+        });
+    </script>
+
+</body>
+</html>
